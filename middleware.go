@@ -179,9 +179,13 @@ func routeResources(route *fox.Route) []string {
 }
 
 func addSetCookies(dst, src http.Header) {
-	for _, line := range src.Values("Set-Cookie") {
-		dst.Add("Set-Cookie", line)
+	lines := src.Values("Set-Cookie")
+	if len(lines) == 0 {
+		return
 	}
+	dst["Set-Cookie"] = append(dst["Set-Cookie"], lines...)
+	// A shared cache must not replay the session cookie to another user.
+	dst.Set("Cache-Control", "no-store")
 }
 
 var errCSRFHeader = errors.New("missing or invalid csrf header")

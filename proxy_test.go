@@ -183,6 +183,7 @@ func TestProxyRefreshedCookie(t *testing.T) {
 		rec := e.do(tc.method, tc.target, cookies, tc.header)
 		assert.Equal(t, tc.want, rec.Code)
 		assert.True(t, hasLine(rec.Header().Values("Set-Cookie"), "__Host-Http-Proxy.0="))
+		assert.Equal(t, "no-store", rec.Header().Get("Cache-Control"))
 	}
 }
 

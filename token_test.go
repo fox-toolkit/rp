@@ -389,6 +389,7 @@ func TestResourceErrors(t *testing.T) {
 		// The access token of billing is saved, although the route fails on orders.
 		rec := e.do(http.MethodGet, "/orders/pending", cookies, nil)
 		assert.Equal(t, http.StatusBadGateway, rec.Code)
+		assert.Equal(t, "no-store", rec.Header().Get("Cache-Control"))
 		assert.Empty(t, u.requests)
 		cookies = requestCookies(t, rec.Header())
 		require.Equal(t, http.StatusOK, e.do(http.MethodGet, "/billing/invoices", cookies, nil).Code)
