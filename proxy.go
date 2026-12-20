@@ -163,7 +163,8 @@ func (p *Proxy) returnURL(r *http.Request) (string, error) {
 	if domain == "" {
 		return path, nil
 	}
-	if !inDomain((&url.URL{Host: r.Host}).Hostname(), domain) {
+	u, err := url.Parse(p.scheme + "://" + r.Host)
+	if err != nil || u.Host != r.Host || !inDomain(u.Hostname(), domain) {
 		return "", fmt.Errorf("%w: %q", errOutsideDomain, r.Host)
 	}
 	return p.scheme + "://" + r.Host + path, nil

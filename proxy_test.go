@@ -589,6 +589,16 @@ func TestProxySharedSession(t *testing.T) {
 	assert.Equal(t, http.StatusInternalServerError, rec.Code)
 	assert.Empty(t, rec.Header().Values("Set-Cookie"))
 
+	for _, host := range []string{"evil.test/x.example.com", "evil.test?x.example.com", "evil.test#x.example.com", `evil.test\x.example.com`} {
+		req := httptest.NewRequest(http.MethodGet, "https://app1.example.com/app/", nil)
+		req.Host = host
+		maps.Copy(req.Header, navigate)
+		rec = httptest.NewRecorder()
+		e.router.ServeHTTP(rec, req)
+		assert.Equal(t, http.StatusInternalServerError, rec.Code, host)
+		assert.Empty(t, rec.Header().Values("Set-Cookie"), host)
+	}
+
 	rec = e.do(http.MethodGet, "/oauth2/logout", cookies, nil)
 	assert.Equal(t, http.StatusSeeOther, rec.Code)
 	assert.True(t, hasLine(rec.Header().Values("Set-Cookie"), name+".0=; Path=/; Domain=example.com; Max-Age=0"))
